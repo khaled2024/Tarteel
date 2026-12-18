@@ -16,6 +16,7 @@ import '../../../../core/services/audio_player_service.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
 import '../../../../core/widgets/calm_card.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 import '../../../../core/widgets/share_card_sheet.dart';
 import '../widgets/mushaf_page_frame.dart';
 import '../widgets/reader_settings_sheet.dart';
@@ -687,47 +688,37 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen>
                           ),
                         ),
                         Expanded(
-                          child: SliderTheme(
-                            data: SliderTheme.of(context).copyWith(
-                              trackHeight: 4,
-                              activeTrackColor: c.accent,
-                              inactiveTrackColor: c.gold.withValues(
-                                alpha: 0.22,
-                              ),
-                              thumbColor: c.gold,
-                              overlayColor: c.gold.withValues(alpha: 0.16),
-                              thumbShape: const RoundSliderThumbShape(
-                                enabledThumbRadius: 7,
-                              ),
-                              trackShape: const RoundedRectSliderTrackShape(),
-                            ),
-                            child: Slider(
-                              value: _currentPage.toDouble(),
-                              min: 1,
-                              max: 604,
-                              divisions: 603,
-                              label:
-                                  'صفحة ${ArabicNormalizer.toArabicDigits(_currentPage)}',
-                              onChanged: (val) {
-                                final target = val.round();
-                                setState(() {
-                                  _currentPage = target;
-                                  _verticalMushafAnchorPage = target;
-                                });
-                                final verticalCtrl =
-                                    _scrollControllers[QuranReadingMode
-                                        .mushafVerticalScroll];
-                                if (verticalCtrl != null &&
-                                    verticalCtrl.positions.length == 1) {
-                                  verticalCtrl.jumpTo(0);
+                          child: SmoothDawnSlider(
+                            value: _currentPage.toDouble(),
+                            min: 1,
+                            max: 604,
+                            trackHeight: 4.5,
+                            thumbRadius: 8.5,
+                            onLiveChanged: (val) {
+                              final target = val.round();
+                              if (target != _currentPage) {
+                                setState(() => _currentPage = target);
+                              }
+                            },
+                            onCommitted: (val) {
+                              final target = val.round();
+                              setState(() {
+                                _currentPage = target;
+                                _verticalMushafAnchorPage = target;
+                              });
+                              final verticalCtrl =
+                                  _scrollControllers[QuranReadingMode
+                                      .mushafVerticalScroll];
+                              if (verticalCtrl != null &&
+                                  verticalCtrl.positions.length == 1) {
+                                verticalCtrl.jumpTo(0);
+                              }
+                              for (final pc in _pageControllers.values) {
+                                if (pc.positions.length == 1) {
+                                  pc.jumpToPage(target - 1);
                                 }
-                                for (final pc in _pageControllers.values) {
-                                  if (pc.positions.length == 1) {
-                                    pc.jumpToPage(target - 1);
-                                  }
-                                }
-                              },
-                            ),
+                              }
+                            },
                           ),
                         ),
                         Tooltip(

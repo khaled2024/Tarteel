@@ -10,6 +10,7 @@ import '../../../../core/database/models/content_models.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
 import '../../../../core/widgets/calm_card.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 import '../../../../core/widgets/share_card_sheet.dart';
 import '../../../../core/widgets/verified_source_badge.dart';
 
@@ -93,29 +94,42 @@ class _AdhkarReaderScreenState extends ConsumerState<AdhkarReaderScreen> {
     final title = _category?.title ?? 'الأذكار';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          if (!_sessionFinished && _items.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-              child: Center(
-                child: Text(
-                  '${ArabicNormalizer.toArabicDigits(_currentIndex + 1)} / ${ArabicNormalizer.toArabicDigits(_items.length)}',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: c.gold,
-                      ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      backgroundColor: Colors.transparent,
       body: SafeArea(
-        child: _items.isEmpty
-            ? const Center(child: Text('لا توجد أذكار في هذا القسم'))
-            : (_sessionFinished
-                  ? _buildSessionCompleted(context, title, c)
-                  : _buildActiveReader(context, settings, title, c)),
+        child: Column(
+          children: [
+            DawnPageHeader(
+              title: title,
+              showBack: true,
+              actions: [
+                if (!_sessionFinished && _items.isNotEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.goldSoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${ArabicNormalizer.toArabicDigits(_currentIndex + 1)} / ${ArabicNormalizer.toArabicDigits(_items.length)}',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: c.gold,
+                          ),
+                    ),
+                  ),
+              ],
+            ),
+            Expanded(
+              child: _items.isEmpty
+                  ? const Center(child: Text('لا توجد أذكار في هذا القسم'))
+                  : (_sessionFinished
+                        ? _buildSessionCompleted(context, title, c)
+                        : _buildActiveReader(context, settings, title, c)),
+            ),
+          ],
+        ),
       ),
     );
   }

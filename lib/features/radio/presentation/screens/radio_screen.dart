@@ -6,6 +6,7 @@ import '../../../../core/services/audio_player_service.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
 import '../../../../core/widgets/calm_card.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 
 /// Live Quran Radio (إذاعة القرآن الكريم مباشر ٢٤ ساعة) + Preferred Sheikh & Sleep Mode.
 class RadioScreen extends ConsumerWidget {
@@ -28,11 +29,20 @@ class RadioScreen extends ConsumerWidget {
           children: [
             CalmCard(
               padding: const EdgeInsets.all(AppSpacing.s24),
-              gradient: const LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [Color(0xFF17453A), Color(0xFF0C231E)],
-              ),
+              gradient: c.isDark
+                  ? LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.10),
+                        c.gold.withValues(alpha: 0.08),
+                      ],
+                    )
+                  : const LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color(0xFF17453A), Color(0xFF0C231E)],
+                    ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -120,17 +130,18 @@ class RadioScreen extends ConsumerWidget {
                       Container(
                         width: 48,
                         height: 48,
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: isCurrent ? c.goldSoft : c.accentSoft,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Icon(
-                          isCurrent && audio.isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          color: isCurrent ? c.gold : c.accent,
-                          size: 28,
-                        ),
+                        child: isCurrent && audio.isPlaying
+                            ? DawnAudioWave(active: true, color: c.gold)
+                            : Icon(
+                                Icons.play_arrow_rounded,
+                                color: isCurrent ? c.gold : c.accent,
+                                size: 28,
+                              ),
                       ),
                       const SizedBox(width: AppSpacing.s16),
                       Expanded(

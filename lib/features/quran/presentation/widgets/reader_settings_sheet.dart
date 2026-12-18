@@ -9,6 +9,7 @@ import '../../../../core/database/models/content_models.dart';
 import '../../../../core/services/audio_player_service.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 
 /// Refined, Apple-Books-inspired Quran Reader Settings Sheet:
 /// - Constrained below status bar with pinned header & live animated Ayah preview
@@ -258,25 +259,11 @@ class ReaderSettingsSheet extends ConsumerWidget {
                                   },
                                 ),
                                 Expanded(
-                                  child: SliderTheme(
-                                    data: SliderTheme.of(ctx).copyWith(
-                                      trackHeight: 4,
-                                      activeTrackColor: c.accent,
-                                      inactiveTrackColor:
-                                          c.accent.withValues(alpha: 0.16),
-                                      thumbColor: c.accent,
-                                      overlayColor:
-                                          c.accent.withValues(alpha: 0.12),
-                                      activeTickMarkColor: Colors.transparent,
-                                      inactiveTickMarkColor: Colors.transparent,
-                                    ),
-                                    child: Slider(
-                                      value: settings.quranFontSize,
-                                      min: 18,
-                                      max: 42,
-                                      divisions: 12,
-                                      onChanged: settingsCtrl.setQuranFontSize,
-                                    ),
+                                  child: SmoothDawnSlider(
+                                    value: settings.quranFontSize,
+                                    min: 18,
+                                    max: 42,
+                                    onCommitted: settingsCtrl.setQuranFontSize,
                                   ),
                                 ),
                                 _StepFontButton(
@@ -718,7 +705,8 @@ class _LiveAyahPreviewCard extends StatelessWidget {
     final paperColor = switch (settings.themePreset) {
       TarteelThemePreset.warmCream => const Color(0xFFFCF8EE),
       TarteelThemePreset.sepiaPaper => const Color(0xFFF6EBD5),
-      TarteelThemePreset.deepOled => const Color(0xFF0A1613),
+      TarteelThemePreset.deepOled => const Color(0xFF141C2B),
+      TarteelThemePreset.emeraldNight => const Color(0xFF0A1613),
     };
 
     final sampleText = settings.quranFontFamily == QuranFontFamily.kfgqpcHafs
@@ -1027,6 +1015,7 @@ class _CompactToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Row(
       children: [
         Expanded(
@@ -1040,7 +1029,13 @@ class _CompactToggleRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Switch.adaptive(value: value, onChanged: onChanged),
+        Switch.adaptive(
+          value: value,
+          onChanged: onChanged,
+          activeTrackColor: c.gold,
+          activeThumbColor:
+              c.isDark ? c.background : const Color(0xFFFFFCF7),
+        ),
       ],
     );
   }

@@ -24,20 +24,26 @@ class CalmCard extends StatelessWidget {
     this.gradient,
     this.borderColor,
     this.borderRadius = AppSpacing.cardRadius,
-    this.showShadow = true,
+    this.showShadow = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final radius = BorderRadius.circular(borderRadius);
+    final defaultBg = c.isDark
+        ? Colors.white.withValues(alpha: 0.07)
+        : c.surface;
+    final defaultBorder = c.isDark
+        ? Colors.white.withValues(alpha: 0.14)
+        : c.borderSubtle;
 
     return Container(
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: radius,
         border: gradient != null
-            ? Border.all(color: borderColor ?? c.borderSubtle)
+            ? Border.all(color: borderColor ?? defaultBorder)
             : null,
         boxShadow: showShadow
             ? [
@@ -51,12 +57,12 @@ class CalmCard extends StatelessWidget {
       ),
       child: Material(
         color: gradient == null
-            ? (backgroundColor ?? c.surface)
+            ? (backgroundColor ?? defaultBg)
             : Colors.transparent,
         shape: gradient == null
             ? RoundedRectangleBorder(
                 borderRadius: radius,
-                side: BorderSide(color: borderColor ?? c.borderSubtle),
+                side: BorderSide(color: borderColor ?? defaultBorder),
               )
             : null,
         borderRadius: gradient != null ? radius : null,
@@ -96,16 +102,15 @@ class CalmSectionGroup extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.isDark
+            ? Colors.white.withValues(alpha: 0.07)
+            : c.surface,
         borderRadius: radius,
-        border: Border.all(color: c.borderSubtle),
-        boxShadow: [
-          BoxShadow(
-            color: c.shadowColor,
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        border: Border.all(
+          color: c.isDark
+              ? Colors.white.withValues(alpha: 0.14)
+              : c.borderSubtle,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -151,7 +156,9 @@ class CalmSegmentedControl extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: c.surfaceElevated,
+        color: c.isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : c.surfaceElevated,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -171,7 +178,11 @@ class CalmSegmentedControl extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
                 decoration: BoxDecoration(
-                  color: selected ? c.surface : Colors.transparent,
+                  color: selected
+                      ? (c.isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : c.surface)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: selected
                       ? [

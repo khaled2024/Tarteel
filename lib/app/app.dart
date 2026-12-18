@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/services/notification_service.dart';
 import '../core/services/settings_service.dart';
+import '../core/widgets/dawn_atmosphere.dart';
 import '../core/widgets/floating_dhikr_host.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -71,8 +72,10 @@ class _TarteelAppState extends ConsumerState<TarteelApp> {
         );
         return MediaQuery(
           data: mediaQuery.copyWith(textScaler: clampedScaler),
-          child: FloatingDhikrOverlayHost(
-            child: child ?? const SizedBox.shrink(),
+          child: DawnAtmosphere(
+            child: FloatingDhikrOverlayHost(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 /// Three calm reading & daily themes from the blueprint.
 enum TarteelThemePreset {
   warmCream('نهاري دافئ', 'مريح للعين في الإضاءة اليومية'),
-  deepOled('ليلي خاشع', 'أسود عميق مريح لقيام الليل وقبل النوم'),
+  deepOled('السكينة الفجرية', 'أزرق ليلي هادئ مع وهج ذهبي دافئ'),
+  emeraldNight('أخضر زمردي', 'أخضر ليلي خاشع بلمسة ذهبية'),
   sepiaPaper('ورقي للمصحف', 'لون الورق الطبيعي للقراءة الطويلة');
 
   final String labelAr;
@@ -97,12 +98,12 @@ class TarteelPalette extends ThemeExtension<TarteelPalette> {
     textBody: Color(0xFF263B36),
     textSecondary: Color(0xFF566B65),
     borderSubtle: Color(0x0D112520),
-    accent: Color(0xFF17493D),
-    accentSoft: Color(0x1217493D),
-    onAccent: Color(0xFFF8F4EC),
+    accent: Color(0xFF9E7036),
+    accentSoft: Color(0x189E7036),
+    onAccent: Color(0xFFFFFCF7),
     gold: Color(0xFF9E7036),
-    goldSoft: Color(0x16B88B52),
-    shadowColor: Color(0x0A17382F),
+    goldSoft: Color(0x18B88B52),
+    shadowColor: Color(0x0D382613),
     tajweedGhunnah: Color(0xFF1E754F),
     tajweedQalqalah: Color(0xFF205E96),
     tajweedMadd: Color(0xFFA33E37),
@@ -112,20 +113,43 @@ class TarteelPalette extends ThemeExtension<TarteelPalette> {
   static const TarteelPalette deepOled = TarteelPalette(
     preset: TarteelThemePreset.deepOled,
     isDark: true,
-    background: Color(0xFF07110F),
-    surface: Color(0xFF0F201D),
-    surfaceElevated: Color(0xFF162C27),
-    surfaceSubtle: Color(0xFF122622),
+    background: Color(0xFF141C2B),
+    surface: Color(0xFF1C2638),
+    surfaceElevated: Color(0xFF233046),
+    surfaceSubtle: Color(0xFF182233),
+    textPrimary: Color(0xFFF6F1E7),
+    textBody: Color(0xFFD5DCE6),
+    textSecondary: Color(0xFF97A4B8),
+    borderSubtle: Color(0x1EFFFFFF),
+    accent: Color(0xFFD6B17A),
+    accentSoft: Color(0x22D6B17A),
+    onAccent: Color(0xFF141C2B),
+    gold: Color(0xFFD6B17A),
+    goldSoft: Color(0x22D6B17A),
+    shadowColor: Color(0x28070B14),
+    tajweedGhunnah: Color(0xFF66C79A),
+    tajweedQalqalah: Color(0xFF6BB2F0),
+    tajweedMadd: Color(0xFFE8877E),
+    tajweedIkhfaa: Color(0xFFE0B465),
+  );
+
+  static const TarteelPalette emeraldNight = TarteelPalette(
+    preset: TarteelThemePreset.emeraldNight,
+    isDark: true,
+    background: Color(0xFF081713),
+    surface: Color(0xFF0F241F),
+    surfaceElevated: Color(0xFF16322B),
+    surfaceSubtle: Color(0xFF112923),
     textPrimary: Color(0xFFF5F0E6),
     textBody: Color(0xFFD5E0DC),
     textSecondary: Color(0xFF8CA39B),
-    borderSubtle: Color(0x12F5F0E6),
+    borderSubtle: Color(0x1CF5F0E6),
     accent: Color(0xFF7FA898),
-    accentSoft: Color(0x1A7FA898),
+    accentSoft: Color(0x1F7FA898),
     onAccent: Color(0xFF081512),
     gold: Color(0xFFD6B17A),
-    goldSoft: Color(0x1CD6B17A),
-    shadowColor: Color(0x28000000),
+    goldSoft: Color(0x22D6B17A),
+    shadowColor: Color(0x2A000000),
     tajweedGhunnah: Color(0xFF66C79A),
     tajweedQalqalah: Color(0xFF6BB2F0),
     tajweedMadd: Color(0xFFE8877E),
@@ -143,9 +167,9 @@ class TarteelPalette extends ThemeExtension<TarteelPalette> {
     textBody: Color(0xFF3C2B1C),
     textSecondary: Color(0xFF6B5541),
     borderSubtle: Color(0x0F261A10),
-    accent: Color(0xFF1E4D3E),
-    accentSoft: Color(0x121E4D3E),
-    onAccent: Color(0xFFFAF2E2),
+    accent: Color(0xFF8C5A26),
+    accentSoft: Color(0x188C5A26),
+    onAccent: Color(0xFFFFFCF7),
     gold: Color(0xFF8C5A26),
     goldSoft: Color(0x18A6733A),
     shadowColor: Color(0x0D382613),
@@ -161,6 +185,8 @@ class TarteelPalette extends ThemeExtension<TarteelPalette> {
         return warmCream;
       case TarteelThemePreset.deepOled:
         return deepOled;
+      case TarteelThemePreset.emeraldNight:
+        return emeraldNight;
       case TarteelThemePreset.sepiaPaper:
         return sepiaPaper;
     }

@@ -93,7 +93,8 @@ class _MushafPageViewState extends State<MushafPageView> {
     final paperColor = switch (widget.settings.themePreset) {
       TarteelThemePreset.warmCream => const Color(0xFFFCF8EE),
       TarteelThemePreset.sepiaPaper => const Color(0xFFF6EBD5),
-      TarteelThemePreset.deepOled => const Color(0xFF0A1613),
+      TarteelThemePreset.deepOled => const Color(0xFF141C2B),
+      TarteelThemePreset.emeraldNight => const Color(0xFF0A1613),
     };
 
     final frameGold = c.gold.withValues(alpha: c.isDark ? 0.58 : 0.65);

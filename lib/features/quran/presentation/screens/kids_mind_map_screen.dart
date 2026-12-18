@@ -485,7 +485,7 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                             style: FilledButton.styleFrom(
                               backgroundColor:
                                   _isPlayingAllMap ? c.gold : c.accent,
-                              foregroundColor: Colors.white,
+                              foregroundColor: c.onAccent,
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
@@ -896,7 +896,7 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                 Text(
                   'سورة ${surah.nameAr}',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
+                        color: c.onAccent,
                         fontWeight: FontWeight.w700,
                       ),
                 ),
@@ -905,7 +905,7 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                   mapData.mainTheme,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.92),
+                        color: c.onAccent.withValues(alpha: 0.88),
                       ),
                 ),
               ],
@@ -914,6 +914,15 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
         ],
       ),
     );
+  }
+
+  Color _adaptiveNodeColor(Color raw, TarteelPalette c) {
+    if (!c.isDark) return raw;
+    final hsl = HSLColor.fromColor(raw);
+    return hsl
+        .withLightness((hsl.lightness + 0.28).clamp(0.62, 0.76))
+        .withSaturation((hsl.saturation * 0.85).clamp(0.35, 0.68))
+        .toColor();
   }
 
   Widget _buildNodeCard(
@@ -925,11 +934,12 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
   }) {
     final isPlaying = _playingStep == node.stepNumber;
     final isHidden = _quizMode && !_revealedSteps.contains(node.stepNumber);
+    final accent = _adaptiveNodeColor(node.color, c);
 
     return CalmCard(
       padding: EdgeInsets.all(compact ? 12 : 14),
       borderColor:
-          isPlaying ? node.color : node.color.withValues(alpha: 0.4),
+          isPlaying ? accent : accent.withValues(alpha: c.isDark ? 0.32 : 0.38),
       onTap: () => _togglePlayNode(node, _surahId, settings.selectedReciterId),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -940,10 +950,10 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: node.color.withValues(alpha: 0.14),
+                  color: accent.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(node.icon, color: node.color, size: 18),
+                child: Icon(node.icon, color: accent, size: 18),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -960,7 +970,7 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                     Text(
                       node.ayahLabel,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: node.color,
+                            color: accent,
                             fontWeight: FontWeight.w700,
                           ),
                     ),
@@ -987,19 +997,21 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(
                   backgroundColor: isPlaying
-                      ? node.color
-                      : node.color.withValues(alpha: 0.14),
-                  foregroundColor: isPlaying ? Colors.white : node.color,
+                      ? accent
+                      : accent.withValues(alpha: 0.16),
+                  foregroundColor: isPlaying
+                      ? (c.isDark ? c.background : Colors.white)
+                      : accent,
                 ),
                 onPressed: () =>
                     _togglePlayNode(node, _surahId, settings.selectedReciterId),
                 icon: isPlaying && _isLoadingAudio
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: c.isDark ? c.background : Colors.white,
                         ),
                       )
                     : Icon(
@@ -1017,21 +1029,21 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
               decoration: BoxDecoration(
-                color: node.color.withValues(alpha: 0.08),
+                color: accent.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: node.color.withValues(alpha: 0.35),
+                  color: accent.withValues(alpha: 0.35),
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.visibility_rounded, size: 18, color: node.color),
+                  Icon(Icons.visibility_rounded, size: 18, color: accent),
                   const SizedBox(width: 8),
                   Text(
                     'سمّع من حفظك ثم اضغط لكشف الآية',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: node.color,
+                          color: accent,
                           fontWeight: FontWeight.w700,
                         ),
                   ),
@@ -1043,12 +1055,12 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 6,
+                  vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: node.color.withValues(alpha: 0.14),
+                  color: accent.withValues(alpha: c.isDark ? 0.14 : 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: node.color.withValues(alpha: 0.45)),
+                  border: Border.all(color: accent.withValues(alpha: 0.42)),
                 ),
                 child: Text(
                   node.branchRoot,
@@ -1058,7 +1070,7 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                     fontSize: compact ? 15 : 17,
                     fontFamily: settings.quranFontFamily.fontFamily,
                   ).copyWith(
-                    color: node.color,
+                    color: c.isDark ? c.textPrimary : accent,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1069,7 +1081,7 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                 height: 20,
                 child: CustomPaint(
                   painter: _SubForkPainter(
-                    color: node.color,
+                    color: accent.withValues(alpha: 0.78),
                     branches: node.subChips.length.clamp(1, 3),
                   ),
                 ),
@@ -1085,10 +1097,12 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: c.surfaceElevated,
+                      color: c.isDark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : c.surfaceElevated,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: node.color.withValues(alpha: 0.32),
+                        color: accent.withValues(alpha: 0.28),
                       ),
                     ),
                     child: Text(
@@ -1112,9 +1126,9 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: c.goldSoft.withValues(alpha: 0.55),
+              color: c.gold.withValues(alpha: c.isDark ? 0.10 : 0.10),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: c.gold.withValues(alpha: 0.3)),
+              border: Border.all(color: c.gold.withValues(alpha: 0.24)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1125,8 +1139,8 @@ class _KidsMindMapScreenState extends ConsumerState<KidsMindMapScreen> {
                   child: Text(
                     node.explanation,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: c.textPrimary,
-                          height: 1.45,
+                          color: c.textBody,
+                          height: 1.5,
                         ),
                   ),
                 ),

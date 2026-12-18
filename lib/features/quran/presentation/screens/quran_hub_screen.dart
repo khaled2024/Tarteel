@@ -9,6 +9,7 @@ import '../../../../core/database/models/content_models.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
 import '../../../../core/widgets/calm_card.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 import '../../../../core/widgets/share_card_sheet.dart';
 
 /// Tab 2: «القرآن الكريم»
@@ -30,130 +31,118 @@ class _QuranHubScreenState extends ConsumerState<QuranHubScreen> {
     ref.watch(userDataRevisionProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('القرآن الكريم'),
-        actions: [
-          IconButton(
-            tooltip: 'مكتبة القراء والمصحف الصوتي',
-            onPressed: () => context.push('/reciters'),
-            icon: Icon(Icons.headphones_rounded, color: c.accent),
-          ),
-          IconButton(
-            tooltip: 'انتقال مباشر لصفحة',
-            onPressed: () => _showQuickPageJumpDialog(context),
-            icon: const Icon(Icons.pin_outlined),
-          ),
-        ],
-      ),
+      backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            // Search & Resume Strip
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s24,
-                AppSpacing.s8,
-                AppSpacing.s24,
-                AppSpacing.s12,
-              ),
-              child: InkWell(
-                onTap: () => context.push('/quran/search'),
-                borderRadius: BorderRadius.circular(AppSpacing.innerRadius),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s16,
-                    vertical: 13,
+            // Editorial Dawn Header with compact Search, Reciters & Page Jump icons
+            DawnPageHeader(
+              title: 'القرآن الكريم',
+              subtitle: '١١٤ سورة • ٦٠٤ صفحات',
+              actions: [
+                IconButton(
+                  tooltip: 'بحث في القرآن',
+                  onPressed: () => context.push('/quran/search'),
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.isDark
+                        ? Colors.white.withValues(alpha: 0.07)
+                        : c.surface,
+                    foregroundColor: c.textPrimary,
                   ),
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.circular(AppSpacing.innerRadius),
-                    border: Border.all(color: c.borderSubtle),
+                  icon: const Icon(Icons.search_rounded, size: 20),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: 'مكتبة القراء',
+                  onPressed: () => context.push('/reciters'),
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.isDark
+                        ? Colors.white.withValues(alpha: 0.07)
+                        : c.surface,
+                    foregroundColor: c.gold,
+                  ),
+                  icon: const Icon(Icons.headphones_rounded, size: 20),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  tooltip: 'انتقال لصفحة',
+                  onPressed: () => _showQuickPageJumpDialog(context),
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.isDark
+                        ? Colors.white.withValues(alpha: 0.07)
+                        : c.surface,
+                    foregroundColor: c.textPrimary,
+                  ),
+                  icon: const Icon(Icons.pin_outlined, size: 20),
+                ),
+              ],
+            ),
+
+            // Slim 1-Line "Continue Reading" Strip
+            DawnReveal(
+              delayMs: 40,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s24,
+                  AppSpacing.s4,
+                  AppSpacing.s24,
+                  AppSpacing.s12,
+                ),
+                child: CalmCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  borderRadius: 16,
+                  onTap: () => context.push(
+                    '/quran/read?surah=${settings.lastReadSurahId}&page=${settings.lastReadPage}&ayah=${settings.lastReadAyahNumber}',
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.search_rounded, color: c.accent, size: 20),
-                      const SizedBox(width: AppSpacing.s12),
+                      Icon(
+                        Icons.auto_stories_rounded,
+                        color: c.gold,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'ابحث عن آية بدون تشكيل، أو سورة، أو رقم صفحة...',
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          'سورة ${settings.lastReadSurahName}  •  ص ${ArabicNormalizer.toArabicDigits(settings.lastReadPage)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'ScheherazadeNew',
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: c.textPrimary,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.gold,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'متابعة',
+                          style: TextStyle(
+                            fontFamily: AppTypography.uiFont,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: c.isDark
+                                ? c.background
+                                : const Color(0xFFFFFCF7),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
-
-            // Prominent Reciters & Full-Quran Audio Library Entry
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s24,
-                0,
-                AppSpacing.s24,
-                AppSpacing.s12,
-              ),
-              child: CalmCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.s16,
-                  vertical: 12,
-                ),
-                borderColor: c.gold.withValues(alpha: 0.4),
-                onTap: () => context.push('/reciters'),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: c.accentSoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.headphones_rounded,
-                        color: c.accent,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'مكتبة القراء والمصحف الصوتي',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '٢٠ قارئاً • الاستماع وتحميل السور أو المصحف كاملاً',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.goldSoft,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        'تصفح',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: c.gold,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
@@ -190,7 +179,7 @@ class _QuranHubScreenState extends ConsumerState<QuranHubScreen> {
   ) {
     final surahs = ref.read(contentDatabaseProvider).getAllSurahs();
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: AppSpacing.s24),
+      padding: const EdgeInsets.only(bottom: 120),
       itemCount: surahs.length,
       separatorBuilder: (_, _) => Divider(
         height: 1,
@@ -204,7 +193,7 @@ class _QuranHubScreenState extends ConsumerState<QuranHubScreen> {
         final isLastRead = s.id == settings.lastReadSurahId;
         return Material(
           color: isLastRead
-              ? c.goldSoft.withValues(alpha: 0.45)
+              ? c.gold.withValues(alpha: 0.08)
               : Colors.transparent,
           child: InkWell(
             onTap: () =>
@@ -212,52 +201,34 @@ class _QuranHubScreenState extends ConsumerState<QuranHubScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.s24,
-                vertical: 14,
+                vertical: 12,
               ),
               child: Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isLastRead ? c.goldSoft : c.accentSoft,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      ArabicNormalizer.toArabicDigits(s.id),
-                      style: TextStyle(
-                        fontFamily: AppTypography.uiFont,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
-                        color: isLastRead ? c.gold : c.accent,
-                      ),
-                    ),
+                  DawnNumberMedallion(
+                    label: ArabicNormalizer.toArabicDigits(s.id),
+                    highlighted: isLastRead,
+                    size: 38,
                   ),
-                  const SizedBox(width: AppSpacing.s12),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              'سورة ${s.nameAr}',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${s.revelationType} • ${ArabicNormalizer.toArabicDigits(s.ayahCount)} آية',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ],
+                        Text(
+                          'سورة ${s.nameAr}',
+                          style: TextStyle(
+                            fontFamily: 'ScheherazadeNew',
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                            color: c.textPrimary,
+                            height: 1.2,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          s.coreThemeSummary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          '${s.revelationType} • ${ArabicNormalizer.toArabicDigits(s.ayahCount)} آية',
+                          style: Theme.of(context).textTheme.labelSmall,
                         ),
                       ],
                     ),
@@ -282,7 +253,7 @@ class _QuranHubScreenState extends ConsumerState<QuranHubScreen> {
   Widget _buildJuzList(BuildContext context, TarteelPalette c) {
     final juzList = ref.read(contentDatabaseProvider).getJuzIndex();
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: AppSpacing.s24),
+      padding: const EdgeInsets.only(bottom: 120),
       itemCount: juzList.length,
       separatorBuilder: (_, _) => Divider(
         height: 1,
@@ -304,23 +275,9 @@ class _QuranHubScreenState extends ConsumerState<QuranHubScreen> {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: c.goldSoft,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    ArabicNormalizer.toArabicDigits(j.juz),
-                    style: TextStyle(
-                      fontFamily: AppTypography.uiFont,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
-                      color: c.gold,
-                    ),
-                  ),
+                DawnNumberMedallion(
+                  label: ArabicNormalizer.toArabicDigits(j.juz),
+                  highlighted: true,
                 ),
                 const SizedBox(width: AppSpacing.s12),
                 Expanded(

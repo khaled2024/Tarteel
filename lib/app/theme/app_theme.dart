@@ -34,12 +34,12 @@ class AppTheme {
       fontFamily: AppTypography.uiFont,
       brightness: colorScheme.brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: palette.background,
+      scaffoldBackgroundColor: Colors.transparent,
       textTheme: textTheme,
       extensions: [palette],
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
-        backgroundColor: palette.background,
+        backgroundColor: Colors.transparent,
         foregroundColor: palette.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -139,21 +139,35 @@ class AppTheme {
         checkmarkColor: palette.accent,
       ),
       sliderTheme: SliderThemeData(
-        trackHeight: 4,
-        activeTrackColor: palette.accent,
-        inactiveTrackColor: palette.accent.withValues(alpha: 0.18),
-        thumbColor: palette.accent,
-        overlayColor: palette.accent.withValues(alpha: 0.12),
+        trackHeight: 5,
+        trackShape: const RoundedRectSliderTrackShape(),
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 9.5,
+          elevation: 2.5,
+          pressedElevation: 5,
+        ),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
+        activeTrackColor: palette.gold,
+        inactiveTrackColor: palette.isDark
+            ? Colors.white.withValues(alpha: 0.14)
+            : palette.gold.withValues(alpha: 0.20),
+        thumbColor: palette.gold,
+        overlayColor: palette.gold.withValues(alpha: 0.16),
         activeTickMarkColor: Colors.transparent,
         inactiveTickMarkColor: Colors.transparent,
+        showValueIndicator: ShowValueIndicator.never,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return palette.onAccent;
+          if (states.contains(WidgetState.selected)) {
+            return palette.isDark
+                ? palette.background
+                : const Color(0xFFFFFCF7);
+          }
           return palette.textSecondary;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return palette.accent;
+          if (states.contains(WidgetState.selected)) return palette.gold;
           return palette.surfaceElevated;
         }),
         trackOutlineColor: WidgetStateProperty.all(palette.borderSubtle),
@@ -168,7 +182,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: palette.isDark
             ? palette.surfaceElevated
-            : const Color(0xFF173D34),
+            : const Color(0xFF3A2817),
         contentTextStyle: const TextStyle(
           fontFamily: AppTypography.uiFont,
           fontSize: 13.5,

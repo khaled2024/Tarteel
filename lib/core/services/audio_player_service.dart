@@ -22,12 +22,7 @@ Future<void> setTaggedAudioSource(
   required String title,
   String artist = 'ترتيل',
 }) async {
-  final tag = MediaItem(
-    id: id,
-    album: 'ترتيل',
-    title: title,
-    artist: artist,
-  );
+  final tag = MediaItem(id: id, album: 'ترتيل', title: title, artist: artist);
   try {
     if (source.startsWith('assets/')) {
       await player.setAudioSource(AudioSource.asset(source, tag: tag));
@@ -114,13 +109,12 @@ const List<QuranRadioStation> kRadioStations = [
   QuranRadioStation(
     id: 'cairo_quran',
     titleAr: 'إذاعة القرآن الكريم من القاهرة',
-    subtitleAr: 'البث المباشر لإذاعة القرآن الكريم المصرية على مدار الساعة',
-    streamUrl:
-        'https://backup.qurango.net/radio/mahmoud_khalil_alhussary_mojawwad',
+    subtitleAr:
+        'البث المباشر لإذاعة القرآن الكريم المصرية (98.2 FM) على مدار الساعة',
+    streamUrl: 'https://radio.xecod.com/station/quran-cairo',
     fallbackUrls: [
-      'https://backup.qurango.net/radio/tarateel',
-      'https://qurango.net/radio/tarateel',
       'https://stream.radiojar.com/8s5u5tpdtwzuv',
+      'https://n0e.radiojar.com/8s5u5tpdtwzuv',
     ],
   ),
   QuranRadioStation(
@@ -313,7 +307,8 @@ class TarteelAudioController extends Notifier<TarteelAudioState> {
         if (state.currentAyahNumber != currentAyah) {
           state = state.copyWith(
             currentAyahNumber: currentAyah,
-            titleAr: 'سورة ${state.currentSurahName ?? ''} • الآية $currentAyah',
+            titleAr:
+                'سورة ${state.currentSurahName ?? ''} • الآية $currentAyah',
           );
         }
       });
@@ -359,7 +354,8 @@ class TarteelAudioController extends Notifier<TarteelAudioState> {
     return switch (reciterId) {
       'Alafasy_128kbps' => 'https://server8.mp3quran.net/afs/$s.mp3',
       'Husary_128kbps' => 'https://server13.mp3quran.net/husr/$s.mp3',
-      'Minshawy_Murattal_128kbps' => 'https://server10.mp3quran.net/minsh/$s.mp3',
+      'Minshawy_Murattal_128kbps' =>
+        'https://server10.mp3quran.net/minsh/$s.mp3',
       'Abdul_Basit_Murattal_192kbps' =>
         'https://server7.mp3quran.net/basit/$s.mp3',
       'MaherAlMuaiqly128kbps' => 'https://server12.mp3quran.net/maher/$s.mp3',
@@ -428,11 +424,7 @@ class TarteelAudioController extends Notifier<TarteelAudioState> {
     final fullUrl = buildFullSurahUrl(activeReciterId, surahId);
     if (fullUrl == null) {
       // Muallim reciter has no single-file Surah track; use Ayah-by-Ayah.
-      await playAyah(
-        surahId: surahId,
-        surahName: surahName,
-        ayahNumber: 1,
-      );
+      await playAyah(surahId: surahId, surahName: surahName, ayahNumber: 1);
       return;
     }
 
@@ -703,13 +695,21 @@ class TarteelAudioController extends Notifier<TarteelAudioState> {
     for (final url in candidates) {
       if (gen != _playbackGeneration) return;
       try {
-        // Quick HTTP 200 probe so 404/dead mirrors are skipped before ExoPlayer starts
+        // Quick HTTP probe + resolve any 302 redirect so AVPlayer/ExoPlayer
+        // connects directly to the live audio/mpeg endpoint.
+        String resolvedUrl = url;
         final client = HttpClient()
-          ..connectionTimeout = const Duration(seconds: 4);
+          ..connectionTimeout = const Duration(seconds: 5);
         try {
           final req = await client.getUrl(Uri.parse(url));
-          final res = await req.close().timeout(const Duration(seconds: 4));
-          if (res.statusCode < 200 || res.statusCode >= 400) {
+          req.followRedirects = false;
+          final res = await req.close().timeout(const Duration(seconds: 5));
+          if (res.statusCode >= 300 && res.statusCode < 400) {
+            final loc = res.headers.value(HttpHeaders.locationHeader);
+            if (loc != null && loc.isNotEmpty) {
+              resolvedUrl = Uri.parse(url).resolve(loc).toString();
+            }
+          } else if (res.statusCode < 200 || res.statusCode >= 400) {
             continue;
           }
         } finally {
@@ -717,18 +717,20 @@ class TarteelAudioController extends Notifier<TarteelAudioState> {
         }
 
         if (gen != _playbackGeneration) return;
-        await player.setAudioSource(
-          AudioSource.uri(
-            Uri.parse(url),
-            tag: MediaItem(
-              id: 'radio_${station.id}',
-              album: 'إذاعة ترتيل المباشرة',
-              title: station.titleAr,
-              artist: station.subtitleAr,
-            ),
-          ),
-          preload: false,
-        );
+        await player
+            .setAudioSource(
+              AudioSource.uri(
+                Uri.parse(resolvedUrl),
+                tag: MediaItem(
+                  id: 'radio_${station.id}',
+                  album: 'إذاعة ترتيل المباشرة',
+                  title: station.titleAr,
+                  artist: station.subtitleAr,
+                ),
+              ),
+              preload: true,
+            )
+            .timeout(const Duration(seconds: 8));
         if (gen != _playbackGeneration) return;
         await player.setSpeed(1.0);
         unawaited(player.play());

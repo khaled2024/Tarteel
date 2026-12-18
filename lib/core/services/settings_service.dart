@@ -111,7 +111,7 @@ class AppSettingsState {
   final int floatingTasbihIntervalMinutes;
 
   const AppSettingsState({
-    this.themePreset = TarteelThemePreset.warmCream,
+    this.themePreset = TarteelThemePreset.deepOled,
     this.isSeniorMode = false,
     this.quranFontSize = 24,
     this.readingMode = QuranReadingMode.mushafPage,
@@ -221,7 +221,7 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     final presetName = prefs.getString('theme_preset');
     final preset = TarteelThemePreset.values.firstWhere(
       (e) => e.name == presetName,
-      orElse: () => TarteelThemePreset.warmCream,
+      orElse: () => TarteelThemePreset.deepOled,
     );
 
     final modeName = prefs.getString('reading_mode');

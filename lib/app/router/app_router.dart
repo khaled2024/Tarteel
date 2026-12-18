@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/settings_service.dart';
+import '../../core/widgets/liquid_nav_bar.dart';
 import '../../features/adhkar/presentation/screens/adhkar_hub_screen.dart';
 import '../../features/adhkar/presentation/screens/adhkar_reader_screen.dart';
 import '../../features/adhkar/presentation/screens/background_dhikr_screen.dart';
@@ -26,7 +26,6 @@ import '../../features/radio/presentation/screens/radio_screen.dart';
 import '../../features/radio/presentation/screens/reciters_library_screen.dart';
 import '../../features/settings/presentation/screens/worship_and_more_screen.dart';
 import '../../features/splash/presentation/screens/splash_screen.dart';
-import '../theme/app_colors.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -206,112 +205,48 @@ class TarteelMainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final current = navigationShell.currentIndex;
 
     const tabs = [
-      (
-        icon: Icons.wb_twilight_outlined,
-        activeIcon: Icons.wb_twilight_rounded,
-        label: 'اليوم',
-      ),
-      (
-        icon: Icons.auto_stories_outlined,
-        activeIcon: Icons.auto_stories_rounded,
-        label: 'القرآن',
-      ),
-      (
-        icon: Icons.favorite_border_rounded,
-        activeIcon: Icons.favorite_rounded,
-        label: 'الأذكار',
-      ),
-      (
+      LiquidNavItem(
         icon: Icons.mosque_outlined,
         activeIcon: Icons.mosque_rounded,
+        label: 'اليوم',
+      ),
+      LiquidNavItem(
+        icon: Icons.menu_book_outlined,
+        activeIcon: Icons.menu_book_rounded,
+        label: 'القرآن',
+      ),
+      LiquidNavItem(
+        icon: Icons.explore_outlined,
+        activeIcon: Icons.explore_rounded,
+        label: 'الأذكار',
+      ),
+      LiquidNavItem(
+        icon: Icons.person_outline_rounded,
+        activeIcon: Icons.person_rounded,
         label: 'عباداتي',
       ),
     ];
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const MiniAudioBar(),
-          Container(
-            decoration: BoxDecoration(
-              color: c.surface,
-              border: Border(
-                top: BorderSide(color: c.borderSubtle, width: 1),
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.s12,
-                  vertical: 6,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: List.generate(tabs.length, (idx) {
-                    final tab = tabs[idx];
-                    final selected = idx == current;
-                    return Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          navigationShell.goBranch(
-                            idx,
-                            initialLocation: idx == current,
-                          );
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 7,
-                            horizontal: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: selected ? c.accentSoft : Colors.transparent,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                selected ? tab.activeIcon : tab.icon,
-                                size: 22,
-                                color: selected ? c.accent : c.textSecondary,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                tab.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(
-                                      fontSize: 11,
-                                      fontWeight: selected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color:
-                                          selected ? c.accent : c.textSecondary,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ),
+          LiquidOrbNavBar(
+            items: tabs,
+            currentIndex: current,
+            onTap: (idx) {
+              navigationShell.goBranch(
+                idx,
+                initialLocation: idx == current,
+              );
+            },
           ),
         ],
       ),

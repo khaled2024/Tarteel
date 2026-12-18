@@ -14,6 +14,7 @@ import '../../../../core/services/audio_player_service.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
 import '../../../../core/widgets/calm_card.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 
 class LibraryReciter {
   final String id;
@@ -273,23 +274,8 @@ class _RecitersLibraryScreenState extends ConsumerState<RecitersLibraryScreen> {
           ),
           children: [
             // ── Hero Banner ──
-            Container(
+            CalmCard(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [c.accent, c.accent.withValues(alpha: 0.78)],
-                ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: c.accent.withValues(alpha: 0.25),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
               child: Column(
                 children: [
                   Container(
@@ -297,14 +283,14 @@ class _RecitersLibraryScreenState extends ConsumerState<RecitersLibraryScreen> {
                     height: 52,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: c.accentSoft,
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: c.gold.withValues(alpha: 0.35),
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.mic_rounded,
-                      color: Colors.white,
+                      color: c.gold,
                       size: 26,
                     ),
                   ),
@@ -312,7 +298,6 @@ class _RecitersLibraryScreenState extends ConsumerState<RecitersLibraryScreen> {
                   Text(
                     'القرآن الكريم كاملاً',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
                           fontWeight: FontWeight.w700,
                         ),
                   ),
@@ -320,9 +305,7 @@ class _RecitersLibraryScreenState extends ConsumerState<RecitersLibraryScreen> {
                   Text(
                     'اختر القارئ للاستماع أو تحميل السور والمصحف كاملاً بأحجام واضحة',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.9),
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ),
@@ -865,20 +848,10 @@ class _ReciterSurahsScreenState extends ConsumerState<ReciterSurahsScreen> {
                       ),
                       child: Row(
                       children: [
-                        CircleAvatar(
-                          radius: 18,
-                          backgroundColor: isDownloaded
-                              ? c.accentSoft
-                              : widget.reciter.tint.withValues(alpha: 0.14),
-                          child: Text(
-                            ArabicNormalizer.toArabicDigits(s.id),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color:
-                                  isDownloaded ? c.accent : widget.reciter.tint,
-                            ),
-                          ),
+                        DawnNumberMedallion(
+                          label: ArabicNormalizer.toArabicDigits(s.id),
+                          highlighted: isDownloaded || isPlayingThis,
+                          size: 38,
                         ),
                         const SizedBox(width: 12),
                         Expanded(

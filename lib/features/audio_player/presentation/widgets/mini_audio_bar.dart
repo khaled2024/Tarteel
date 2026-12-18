@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/services/audio_player_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 
 /// Calm, uncluttered persistent mini audio player above the bottom navigation bar.
 /// Tap the track area to open playback controls (style, speed, sleep timer).
@@ -20,7 +21,9 @@ class MiniAudioBar extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: c.isDark ? c.surfaceElevated : c.surface,
+        color: c.isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : c.surface,
         border: Border(
           top: BorderSide(color: c.borderSubtle, width: 1),
         ),
@@ -48,15 +51,19 @@ class MiniAudioBar extends ConsumerWidget {
                       color: c.accent,
                     ),
                   )
-                : Icon(
-                    audio.isWaitingForUserRepeat
-                        ? Icons.record_voice_over_rounded
-                        : (audio.mode == TarteelAudioMode.liveRadio
-                              ? Icons.radio_rounded
-                              : Icons.graphic_eq_rounded),
-                    color: audio.isWaitingForUserRepeat ? c.gold : c.accent,
-                    size: 19,
-                  ),
+                : (audio.isPlaying && !audio.isWaitingForUserRepeat
+                      ? DawnAudioWave(active: true, color: c.gold)
+                      : Icon(
+                          audio.isWaitingForUserRepeat
+                              ? Icons.record_voice_over_rounded
+                              : (audio.mode == TarteelAudioMode.liveRadio
+                                    ? Icons.radio_rounded
+                                    : Icons.graphic_eq_rounded),
+                          color: audio.isWaitingForUserRepeat
+                              ? c.gold
+                              : c.accent,
+                          size: 19,
+                        )),
           ),
           const SizedBox(width: AppSpacing.s12),
           Expanded(

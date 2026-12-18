@@ -12,6 +12,7 @@ import '../../../../core/services/settings_service.dart';
 import '../../../../core/services/time_context_service.dart';
 import '../../../../core/utils/arabic_normalizer.dart';
 import '../../../../core/widgets/calm_card.dart';
+import '../../../../core/widgets/dawn_atmosphere.dart';
 
 /// Offline Prayer Times + Last Third of Night + Offline Qibla Compass.
 class PrayerAndQiblaScreen extends ConsumerWidget {
@@ -37,82 +38,133 @@ class PrayerAndQiblaScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('مواقيت الصلاة والقبلة'),
-        actions: [
-          TextButton.icon(
-            onPressed: () => _showCityPicker(context, ref, settings),
-            icon: const Icon(Icons.location_on_outlined, size: 18),
-            label: Text(settings.cityNameAr),
-          ),
-        ],
-      ),
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.s24),
+          padding: const EdgeInsets.only(bottom: AppSpacing.s32),
           children: [
-            // Highlight Next Prayer & Last Third of Night
-            CalmCard(
-              padding: const EdgeInsets.all(AppSpacing.s24),
-              gradient: const LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [Color(0xFF17453A), Color(0xFF0D2520)],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'الصلاة القادمة: ${p.nextPrayerNameAr}',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFF6F1E7),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'الموعد: ${_fmt(p.nextPrayerTime)} • ${ctx.hijriFormattedAr}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFFC2D6CE),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
+            DawnPageHeader(
+              title: 'المواقيت والقبلة',
+              subtitle: ctx.hijriFormattedAr,
+              showBack: true,
+              actions: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => _showCityPicker(context, ref, settings),
+                  child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
+                      horizontal: 12,
+                      vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD8B37B).withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(14),
+                      color: c.goldSoft,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: c.gold.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.auto_awesome_rounded,
-                          color: Color(0xFFE5C48F),
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'يبدأ الثلث الأخير لقيام الليل: ${_fmt(p.lastThirdOfNightStart)}',
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFFE5C48F),
-                            ),
-                          ),
+                        Icon(Icons.location_on_rounded, color: c.gold, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          settings.cityNameAr,
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: c.gold,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.s24),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: AppSpacing.s8),
+                  // Highlight Next Prayer & Last Third of Night
+                  DawnReveal(
+                    delayMs: 60,
+                    child: CalmCard(
+                      padding: const EdgeInsets.all(AppSpacing.s24),
+                      borderColor: c.gold.withValues(alpha: 0.35),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'الصلاة القادمة',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(color: c.gold),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                p.nextPrayerNameAr,
+                                style: TextStyle(
+                                  fontFamily: 'ScheherazadeNew',
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.textPrimary,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                _fmt(p.nextPrayerTime),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium
+                                    ?.copyWith(color: c.gold),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.goldSoft,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: c.gold,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'يبدأ الثلث الأخير لقيام الليل: ${_fmt(p.lastThirdOfNightStart)}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(
+                                          fontSize: 13,
+                                          color: c.gold,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.s24),
 
             // Prayer times list
             Text(
@@ -173,6 +225,9 @@ class PrayerAndQiblaScreen extends ConsumerWidget {
             _QiblaCompassCard(
               qiblaDegrees: p.qiblaDegreesFromNorth,
               cityName: settings.cityNameAr,
+            ),
+                ],
+              ),
             ),
           ],
         ),
